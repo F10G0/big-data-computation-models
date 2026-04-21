@@ -1,0 +1,64 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+\titleformat{\section}
+  {\normalfont\large\bfseries}
+  {\thesection}{1em}{}
+
+\title{How Big Data Platforms Shape Data Exploration}
+\author{Yifan Gong}
+\date{April 2026}
+
+\begin{document}
+
+\maketitle
+
+
+\section{Introduction}
+With the development of the Internet, the amount of data generated worldwide has increased rapidly. Data are produced by social networks, scientific applications, and many other fields, creating a growing demand for the storage and processing of large-scale data \cite{sagiroglu_big_2013}. As a result, Big Data platforms have become the main infrastructure for handling such data.
+
+However, traditional single-machine approaches are based on the assumption of centralized data storage and processing, which is no longer realistic in modern settings where data are inherently distributed across multiple nodes. This shift introduces new challenges and leads to the development of new algorithms designed for distributed environments, focusing on addressing common issues in distributed systems, especially when resources are limited \cite{gan_data_2017}.
+
+I argue that the key characteristics of Big Data platforms, such as data distribution and parallel computation, fundamentally redefine how computational cost is evaluated, and therefore also reshape how data exploration methods are designed in practice. This essay first introduces the characteristics of Big Data and the evolution of computational models, then presents MapReduce as a practical framework reflecting these models, and finally discusses how these factors influence data exploration.
+
+\section{Big Data}
+Big Data, compared with traditional data, is often characterized by its variety, velocity and volume \cite{sagiroglu_big_2013}.
+
+The large volume of data makes it infeasible to store and process all data in a single machine, so they have to be distributed across multiple nodes \cite{gan_data_2017}. This allows the system to scale well and distribute work efficiently, as well as resilience against failures. As individual machine failures are common at large scale, fault tolerance is extremely essential \cite{dean_mapreduce_2008}. Even when some components fail, the system should be able to continue operating and recover the failed tasks. However, this distributed architecture also introduces additional communication overhead, as data and intermediate results must be exchanged between machines, which often becomes a major performance bottleneck \cite{dean_mapreduce_2008}.
+
+High velocity further emphasizes the need for efficient large-scale data processing. By distributing computation across multiple nodes, tasks can be executed in parallel. While this improves efficiency, it also requires careful coordination between nodes, as differences in processing speed and workload can introduce additional synchronization overhead \cite{valiant_bridging_1990}. As a result, communication and coordination costs often dominate the overall performance in distributed systems \cite{greiner_efficiency_2012}.
+
+\section{Parallel Computational Models}
+To better understand how Big Data platforms reshape data exploration, it is useful to examine the evolution of computational models.
+
+In comparison to the traditional Random Access Memory (RAM) model, which consists of a sequential processor, multi-processor environments are often studied under the Parallel Random Access Memory (PRAM) model, where each processor owns a local memory and communicates with others via a shared global memory \cite{jaja_introduction_2001}. However, the classical PRAM model assumes that all processors execute in synchronous lockstep, which largely ignores the synchronization cost. A more practical PRAM model was later proposed, allowing processors to perform their instructions asynchronously. Although this takes synchronization into account, it still assumes that every processor can access the global memory in unit time, which underestimates the impact of communication latency and bandwidth \cite{gibbons_more_1989}.
+
+The bulk-synchronous parallel (BSP) model was then proposed to bridge both hardware and algorithm design. This model defines computation as a sequence of so-called supersteps. In each superstep, processors perform local computation, followed by a communication phase where data are exchanged across processors, and finally a global synchronization to align progress \cite{valiant_bridging_1990}.
+
+However, internal memory is not always adequate to store large data sets, and therefore the use of slower external memory must be considered, introducing a memory hierarchy. In practice, there exists a significant access gap between internal and external memory, and the gap continues to grow \cite{vitter_external_1998}. As stated in \cite{vitter_external_1998}, the I/O communication between internal and external memory can become the dominant bottleneck when processing large-scale data \cite{greiner_efficiency_2012}. This raises the central idea of blockwise access, i.e., transferring sequential data items. Some algorithms further combine insights from External Memory (EM) model with the BSP model to achieve more realistic designs \cite{dehne_bulk_2002}.
+
+\section{MapReduce}
+MapReduce is a widely used framework for Big Data platforms, which introduces two main functions: Map and Reduce. Data are first processed locally, and then collected and aggregated into a final result, which naturally aligns with the structure of distributed systems \cite{dean_mapreduce_2008}. 
+
+One critical aspect here is the shuffle step, which can be seen as an implementation of communication phase in the BSP model. This is the only stage where workers can exchange intermediate results, and it often involves additional I/O operations \cite{dean_mapreduce_2008, greiner_efficiency_2012}. Therefore, the performance of MapReduce is often dominated not by local computation, but by the cost of data movement and communication, which reflects the shift in computational models discussed earlier. Furthermore, this procedure can be modeled as a form of matrix transposition \cite{greiner_efficiency_2012}.
+
+MapReduce can also be further extended to other fields, for example machine learning on multicore systems. As proposed by \cite{chu_map-reduce_2006}, many machine learning problems can be written in summation form, which can be naturally expressed in MapReduce.
+
+\section{Data Exploration}
+Traditional data processing requires users to know what they are looking for, and users have to state the exact query to the database. In the Big Data era, the variety and volume of data have exploded, and it is no longer feasible to know exactly what to extract from massive datasets, so data exploration comes into practice.
+
+Data exploration often refers to the extraction of information from a large dataset without knowing what to look for \cite{idreos_overview_2015}. However, traditional data processing algorithms are designed for centrally collected, memory-resident and consistent data. \cite{gan_data_2017} argues that the typical issues in distributed systems are also critical in distributed data mining (DDM). Data exploration algorithms must therefore adapt to practical parallel computational models, for example by minimizing data movement across nodes to reduce communication cost \cite{gan_data_2017}.
+
+One important consequence is the increased importance of data locality. Instead of frequently moving data to computation tasks, modern systems tend to move computation to where relevant data are located \cite{dean_mapreduce_2008}. Additionally, distributed algorithms are often decomposed into independent, parallel-friendly subtasks with ideally smaller units and balanced workloads, in order to align with the structure of MapReduce \cite{chu_map-reduce_2006}. This reflects the methodology of designing distributed algorithms, while also limiting the types of algorithms that can be effectively implemented, which in turn influences how data exploration algorithms are designed in practice.
+
+\section{Conclusion}
+Big Data platforms are not only about handling large amounts of data, but also about changing how computation is performed. When data are distributed, communication and data movement often become more expensive than the computation itself. This change affects how algorithms are designed, especially for data exploration, where efficiency now depends more on data locality and parallel structure.
+
+In this essay, we first introduced the characteristics of Big Data and the challenges brought by distributed environments. We then discussed the evolution of computational models, and showed how communication and I/O gradually become the main cost factors. Based on this, we explained MapReduce as a practical framework where these costs are clearly reflected. Finally, we discussed how these changes influence data exploration methods in practice.
+
+\bibliographystyle{unsrt}
+\bibliography{refs}
+
+\end{document}
